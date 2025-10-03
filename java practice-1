@@ -1,0 +1,197 @@
+import java.io.*;
+import java.util.ArrayList;
+import java.util.Scanner;
+
+class Student implements Serializable {
+private int studentID;
+private String name;
+private String grade;
+public Student(int studentID, String name, String grade) {
+this.studentID = studentID;
+this.name = name;
+this.grade = grade;
+}
+public int getStudentID() { return studentID; }
+public String getName() { return name; }
+public String getGrade() { return grade; }
+}
+
+class Employee implements Serializable {
+private String name;
+private int id;
+private String designation;
+private double salary;
+public Employee(String name, int id, String designation, double salary) {
+this.name = name;
+this.id = id;
+this.designation = designation;
+this.salary = salary;
+}
+@Override
+public String toString() {
+return "Employee ID: " + id + "\nName: " + name + "\nDesignation: " + designation + "\nSalary: " + salary + "\n";
+}
+}
+
+public class Main {
+public static void main(String[] args) {
+Scanner sc = new Scanner(System.in);
+String employeeFile = "employees.dat";
+
+while(true) {
+System.out.println("\n=== Main Menu ===");
+System.out.println("1. Part A: Sum of Integers Using Autoboxing & Unboxing");
+System.out.println("2. Part B: Serialization & Deserialization of Student Object");
+System.out.println("3. Part C: Employee Management System");
+System.out.println("4. Exit");
+System.out.print("Enter your choice: ");
+String choice = sc.nextLine();
+
+switch(choice) {
+case "1":
+System.out.println("\n=== Part A: Sum of Integers ===");
+ArrayList<Integer> numbers = new ArrayList<>();
+System.out.println("Enter multiple integers as strings (type 'done' to finish):");
+while(true) {
+System.out.print("Enter an integer (or 'done' to finish): ");
+String input = sc.nextLine();
+if(input.equalsIgnoreCase("done")) break;
+try {
+Integer number = Integer.parseInt(input);
+numbers.add(number);
+} catch(NumberFormatException e) {
+System.out.println("Invalid input! Please enter a valid integer.");
+}
+}
+int sum = 0;
+for(Integer number : numbers) sum += number;
+System.out.println("You entered: " + numbers);
+System.out.println("Total sum: " + sum);
+break;
+
+case "2":
+System.out.println("\n=== Part B: Student Serialization & Deserialization ===");
+System.out.print("Enter Student ID: ");
+int id = Integer.parseInt(sc.nextLine());
+System.out.print("Enter Student Name: ");
+String name = sc.nextLine();
+System.out.print("Enter Student Grade: ");
+String grade = sc.nextLine();
+Student student = new Student(id, name, grade);
+try {
+FileOutputStream fileOut = new FileOutputStream("student.ser");
+ObjectOutputStream out = new ObjectOutputStream(fileOut);
+out.writeObject(student);
+out.close();
+fileOut.close();
+System.out.println("Student object has been serialized to student.ser");
+} catch(IOException e) {
+System.out.println("Serialization Error: " + e.getMessage());
+}
+try {
+FileInputStream fileIn = new FileInputStream("student.ser");
+ObjectInputStream in = new ObjectInputStream(fileIn);
+Student deserializedStudent = (Student) in.readObject();
+in.close();
+fileIn.close();
+System.out.println("Deserialized Student Details:");
+System.out.println("Student ID: " + deserializedStudent.getStudentID());
+System.out.println("Student Name: " + deserializedStudent.getName());
+System.out.println("Student Grade: " + deserializedStudent.getGrade());
+} catch(IOException | ClassNotFoundException e) {
+System.out.println("Deserialization Error: " + e.getMessage());
+}
+break;
+
+case "3":
+while(true) {
+System.out.println("\n=== Employee Management System ===");
+System.out.println("1. Add an Employee");
+System.out.println("2. Display All Employees");
+System.out.println("3. Back to Main Menu");
+System.out.print("Enter your choice: ");
+String empChoice = sc.nextLine();
+switch(empChoice) {
+case "1":
+System.out.print("Enter Employee ID: ");
+int empId = Integer.parseInt(sc.nextLine());
+System.out.print("Enter Employee Name: ");
+String empName = sc.nextLine();
+System.out.print("Enter Designation: ");
+String designation = sc.nextLine();
+System.out.print("Enter Salary: ");
+double salary = Double.parseDouble(sc.nextLine());
+Employee emp = new Employee(empName, empId, designation, salary);
+try {
+FileOutputStream fileOut = new FileOutputStream(employeeFile, true);
+ObjectOutputStream out;
+File file = new File(employeeFile);
+if(file.length() == 0) {
+out = new ObjectOutputStream(fileOut);
+} else {
+out = new AppendableObjectOutputStream(fileOut);
+}
+out.writeObject(emp);
+out.close();
+fileOut.close();
+System.out.println("Employee added successfully!\n");
+} catch(IOException e) {
+System.out.println("Error writing to file: " + e.getMessage());
+}
+break;
+
+case "2":
+try {
+FileInputStream fileIn = new FileInputStream(employeeFile);
+ObjectInputStream in = new ObjectInputStream(fileIn);
+System.out.println("\n--- Employee Records ---");
+while(true) {
+try {
+Employee e = (Employee) in.readObject();
+System.out.println(e);
+} catch(EOFException eof) {
+break;
+}
+}
+in.close();
+fileIn.close();
+} catch(FileNotFoundException e) {
+System.out.println("No employee records found.");
+} catch(IOException | ClassNotFoundException e) {
+System.out.println("Error reading file: " + e.getMessage());
+}
+break;
+
+case "3":
+System.out.println("Returning to Main Menu...");
+break;
+
+default:
+System.out.println("Invalid choice! Please enter 1, 2, or 3.");
+}
+if(empChoice.equals("3")) break;
+}
+break;
+
+case "4":
+System.out.println("Exiting Program. Goodbye!");
+sc.close();
+System.exit(0);
+
+default:
+System.out.println("Invalid choice! Please enter 1, 2, 3, or 4.");
+}
+}
+}
+
+static class AppendableObjectOutputStream extends ObjectOutputStream {
+public AppendableObjectOutputStream(OutputStream out) throws IOException {
+super(out);
+}
+@Override
+protected void writeStreamHeader() throws IOException {
+reset();
+}
+}
+}
+
